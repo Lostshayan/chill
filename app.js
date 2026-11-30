@@ -4481,7 +4481,13 @@ function cleanRoomCode(code) {
 
 // --- MOBILE VIEW & MIDDLE MENU STAGE CONTROLLERS ---
 function isMobilePortraitLayout() {
-  return window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
+  // Primary check: narrow screen AND taller than wide (physical portrait)
+  const narrowAndTall = window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
+  // Also treat narrow screens with no strong landscape signal as portrait
+  // (guards against Android PWA orientation quirk where CSS orientation: landscape
+  //  fires while the device is physically held portrait)
+  const isLandscapePhone = window.innerWidth <= 900 && window.innerHeight <= 540;
+  return window.innerWidth <= 768 && !isLandscapePhone && (narrowAndTall || window.innerHeight >= window.innerWidth);
 }
 
 function setMiddleMenuPane(paneKey) {

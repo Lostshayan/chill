@@ -532,8 +532,9 @@ body {
   box-shadow: 0 6px 16px rgba(212, 163, 115, 0.45);
 }
 
-/* TV Middle Menu Stage (Desktop & Landscape: overlay aligned to CRT screen bezel) */
-@media (min-width: 769px), (orientation: landscape) {
+/* TV Middle Menu Stage (Desktop only: overlay aligned to CRT screen bezel) */
+/* NOTE: landscape phone behaviour is handled separately in the landscape @media block below */
+@media (min-width: 769px) {
   .tv-middle-menu-stage {
     position: absolute;
     top: 16px;
@@ -9880,12 +9881,29 @@ html.has-auth-session .landing-page {
     border-radius: 10px;
   }
 
+  /* Landscape phone: activate desktop-style overlay layout */
   .tv-middle-menu-stage {
+    position: absolute;
     top: 8px;
     left: 8px;
     right: 8px;
     bottom: 58px;
+    pointer-events: none;
+    z-index: 100;
     border-radius: 10px;
+    overflow: hidden;
+  }
+
+  /* Hide mobile dropdown header & panes — use desktop on-screen overlays instead */
+  .middle-stage-header,
+  #paneAmbient,
+  #paneThemes,
+  #paneSongs {
+    display: none !important;
+  }
+
+  .middle-pane {
+    display: contents !important;
   }
 
   .tv-bezel {
