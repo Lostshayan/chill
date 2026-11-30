@@ -2000,7 +2000,7 @@ function initLandingPage() {
       if (elLandingPage) {
         elLandingPage.classList.add('hidden');
       }
-      if (window.innerWidth <= 768) {
+      if (isMobilePortraitLayout()) {
         setMiddleMenuPane('themes');
       }
     });
@@ -4480,6 +4480,10 @@ function cleanRoomCode(code) {
 }
 
 // --- MOBILE VIEW & MIDDLE MENU STAGE CONTROLLERS ---
+function isMobilePortraitLayout() {
+  return window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
+}
+
 function setMiddleMenuPane(paneKey) {
   const selectEl = document.getElementById('mobileMenuSelect');
   const iconEl = document.getElementById('menuDropdownIcon');
@@ -5628,7 +5632,7 @@ function setupRoomPanelControls() {
 
   // Close when clicking outside in roomContainer (Desktop only)
   document.addEventListener('click', (e) => {
-    if (window.innerWidth > 768 && elPanelRoom && elPanelRoom.classList.contains('open')) {
+    if (!isMobilePortraitLayout() && elPanelRoom && elPanelRoom.classList.contains('open')) {
       if (!elPanelRoom.contains(e.target) && 
           (!elScreenRoomWidget || !elScreenRoomWidget.contains(e.target)) && 
           (!elScreenChatBtn || !elScreenChatBtn.contains(e.target)) &&
@@ -6921,7 +6925,7 @@ function setupProfileAndAnalytics() {
 
   // Close profile panel when clicking outside on desktop
   document.addEventListener('click', (e) => {
-    if (window.innerWidth > 768 && elPanelProfile && elPanelProfile.classList.contains('open')) {
+    if (!isMobilePortraitLayout() && elPanelProfile && elPanelProfile.classList.contains('open')) {
       if (!elPanelProfile.contains(e.target) && e.target !== elToggleProfileBtn && !elToggleProfileBtn?.contains(e.target)) {
         setMiddleMenuPane('ambient');
         if (elAvatarPickerDropdown) elAvatarPickerDropdown.classList.add('hidden');
@@ -8682,7 +8686,7 @@ function setupFriendsSystem() {
   // Close friends panel when clicking outside on desktop
   document.addEventListener('click', (e) => {
     const elFriends = document.getElementById('panelFriends');
-    if (window.innerWidth > 768 && elFriends && elFriends.classList.contains('open')) {
+    if (!isMobilePortraitLayout() && elFriends && elFriends.classList.contains('open')) {
       if (!elFriends.contains(e.target) &&
           e.target !== btnScreenFriends && !btnScreenFriends?.contains(e.target) &&
           e.target !== btnToggleFriends && !btnToggleFriends?.contains(e.target)) {
@@ -9987,7 +9991,7 @@ function setupTvBezelControls() {
 
     tvChannelBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.innerWidth <= 768) {
+      if (isMobilePortraitLayout()) {
         const cur = document.getElementById('mobileMenuSelect')?.value;
         setMiddleMenuPane(cur === 'themes' ? 'ambient' : 'themes');
         return;
@@ -10162,7 +10166,7 @@ function setupTvBezelControls() {
   if (tvScreenDisplay && screenMusicMenu) {
     tvScreenDisplay.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.innerWidth <= 768) {
+      if (isMobilePortraitLayout()) {
         const cur = document.getElementById('mobileMenuSelect')?.value;
         setMiddleMenuPane(cur === 'songs' ? 'ambient' : 'songs');
         return;
@@ -10243,7 +10247,7 @@ function setupMobileCompanionControls() {
   renderMiddleThemes();
 
   // Make themes selection menu the default for mobile view
-  if (window.innerWidth <= 768) {
+  if (isMobilePortraitLayout()) {
     setMiddleMenuPane('themes');
   }
 
@@ -10256,7 +10260,7 @@ function setupMobileCompanionControls() {
   if (elMobilePillThemes) {
     elMobilePillThemes.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.innerWidth <= 768) {
+      if (isMobilePortraitLayout()) {
         const cur = document.getElementById('mobileMenuSelect')?.value;
         setMiddleMenuPane(cur === 'themes' ? 'ambient' : 'themes');
         return;
@@ -10288,7 +10292,7 @@ function setupMobileCompanionControls() {
   if (elMobilePillSongs) {
     elMobilePillSongs.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.innerWidth <= 768) {
+      if (isMobilePortraitLayout()) {
         const cur = document.getElementById('mobileMenuSelect')?.value;
         setMiddleMenuPane(cur === 'songs' ? 'ambient' : 'songs');
         return;
@@ -10356,7 +10360,7 @@ function setupMobileCompanionControls() {
   // Initialize dynamic theme soundscapes
   renderThemeSoundscapes(state.currentTheme || 'scene2');
 
-  if (window.innerWidth <= 768) {
+  if (isMobilePortraitLayout()) {
     const themeMenu = document.getElementById('screenThemeMenu');
     const tvChannelBtn = document.getElementById('tvChannelBtn');
     if (themeMenu) themeMenu.classList.remove('active');
@@ -11421,8 +11425,12 @@ function setupFullscreenController() {
     }
   }
 
+  function isTouchMobile() {
+    return window.innerWidth <= 768 || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  }
+
   async function toggleFullscreen() {
-    if (window.innerWidth <= 768) return;
+    if (isTouchMobile()) return;
     try {
       if (getFullscreenElement()) {
         if (document.exitFullscreen) {
@@ -11452,7 +11460,7 @@ function setupFullscreenController() {
   document.addEventListener('webkitfullscreenchange', updateFullscreenBtnState);
 
   document.addEventListener('keydown', (e) => {
-    if (window.innerWidth <= 768) return;
+    if (isTouchMobile()) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
@@ -11466,6 +11474,71 @@ function setupFullscreenController() {
 }
 
 setupFullscreenController();
+
+// --- MOBILE ROTATE-TO-DESKTOP CONTROLLER ---
+function setupMobileOrientationController() {
+  const rotateBtn = document.getElementById('btnMobileRotateDesktop');
+  let lastWasPortrait = isMobilePortraitLayout();
+
+  if (rotateBtn) {
+    rotateBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      // Try programmatic fullscreen + landscape lock (supported on Android Chrome / PWA)
+      let locked = false;
+      try {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+          locked = true;
+        }
+      } catch (_) {
+        // iOS Safari & some browsers require physical rotation
+      }
+
+      if (!locked && typeof showRoomToast === 'function') {
+        showRoomToast('📱 Rotate your phone sideways for the full Desktop TV view!');
+      }
+    });
+  }
+
+  function syncLayoutOnOrientationChange() {
+    const nowPortrait = isMobilePortraitLayout();
+    if (nowPortrait === lastWasPortrait) return;
+    lastWasPortrait = nowPortrait;
+
+    // Unlock orientation if user rotated back or exited fullscreen
+    if (nowPortrait && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+
+    // Close transient desktop screen menus when returning to portrait
+    if (nowPortrait) {
+      const themeMenu = document.getElementById('screenThemeMenu');
+      const musicMenu = document.getElementById('screenMusicMenu');
+      const tvChannelBtn = document.getElementById('tvChannelBtn');
+      if (themeMenu) themeMenu.classList.remove('active');
+      if (musicMenu) musicMenu.classList.remove('active');
+      if (tvChannelBtn) tvChannelBtn.classList.remove('active');
+      setMiddleMenuPane('themes');
+    } else {
+      // Entering landscape desktop view: ensure canvas & overlays resize cleanly
+      if (typeof showRoomToast === 'function') {
+        showRoomToast('🖥️ Desktop TV View active');
+      }
+    }
+
+    if (typeof handleAllResizes === 'function') {
+      setTimeout(handleAllResizes, 120);
+    }
+  }
+
+  window.addEventListener('orientationchange', syncLayoutOnOrientationChange);
+  window.addEventListener('resize', syncLayoutOnOrientationChange);
+}
+
+setupMobileOrientationController();
 
 
 

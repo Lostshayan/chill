@@ -532,8 +532,8 @@ body {
   box-shadow: 0 6px 16px rgba(212, 163, 115, 0.45);
 }
 
-/* TV Middle Menu Stage (Desktop: overlay aligned to CRT screen bezel) */
-@media (min-width: 769px) {
+/* TV Middle Menu Stage (Desktop & Landscape: overlay aligned to CRT screen bezel) */
+@media (min-width: 769px), (orientation: landscape) {
   .tv-middle-menu-stage {
     position: absolute;
     top: 16px;
@@ -4476,7 +4476,7 @@ canvas {
    Middle Part: Dedicated Menu Stage (Companion Dashboard / Opened Menus)
    Bottom Part: Retro TV Monitor Keypad (LED Display + Push Buttons + Knobs)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 768px) and (orientation: portrait) {
   html, body {
     height: 100vh !important;
     height: 100dvh !important;
@@ -5570,7 +5570,7 @@ canvas {
 }
 
 /* 4. Extra-Small Mobile Screens (max-width: 380px) */
-@media (max-width: 380px) {
+@media (max-width: 380px) and (orientation: portrait) {
   /* Hide clock when screen is very narrow to avoid overlapping the central timer */
   .screen-clock-widget {
     display: none !important;
@@ -7009,7 +7009,7 @@ canvas {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 380px) and (orientation: portrait) {
   .room-label {
     display: none;
   }
@@ -9822,7 +9822,7 @@ html.has-auth-session .landing-page {
 }
 
 /* Desktop-Only Fullscreen Button & Fullscreen Viewport Scaling */
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
   .tv-fullscreen-btn {
     display: none !important;
   }
@@ -9832,6 +9832,133 @@ html.has-auth-session .landing-page {
 :-webkit-full-screen #tv-set {
   width: 96vw;
   max-width: min(1440px, calc((100vh - 105px) * 16 / 9));
+}
+
+/* Mobile Portrait "Rotate to Desktop View" Button */
+.middle-stage-rotate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(212, 163, 115, 0.12);
+  border: 1px solid rgba(212, 163, 115, 0.32);
+  color: #E9C49A;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.middle-stage-rotate-btn:hover,
+.middle-stage-rotate-btn:active {
+  background: rgba(212, 163, 115, 0.24);
+  border-color: rgba(212, 163, 115, 0.6);
+  color: #FFF;
+}
+
+/* Mobile Landscape: Full Desktop TV Layout Scaled to Fit Short Landscape Viewports */
+@media (orientation: landscape) and (max-height: 540px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+  }
+
+  #tv-set {
+    width: min(97vw, calc((100dvh - 70px) * 16 / 9));
+    max-width: 100%;
+    padding: 8px 8px 0 8px;
+    border-radius: 16px;
+  }
+
+  .tv-screen-bezel {
+    border-radius: 10px;
+  }
+
+  .tv-middle-menu-stage {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 58px;
+    border-radius: 10px;
+  }
+
+  .tv-bezel {
+    height: 54px;
+    padding: 0 10px;
+  }
+
+  .tv-speaker {
+    display: none;
+  }
+
+  .tv-control-panel {
+    padding: 0 8px;
+    gap: 8px;
+  }
+
+  .tv-screen-display {
+    max-width: 115px;
+    height: 38px;
+    padding: 3px 6px;
+  }
+
+  .tv-knobs-group {
+    gap: 8px;
+  }
+
+  .tv-right-group {
+    gap: 8px;
+  }
+
+  .tv-buttons-extra {
+    gap: 4px;
+  }
+
+  .tv-small-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 0.68rem;
+  }
+
+  .tv-knob {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tv-channel-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tv-knob-label,
+  .tv-switch-label {
+    font-size: 0.52rem;
+  }
+
+  /* Keep on-screen desktop menus scrollable inside compact landscape screen */
+  .screen-theme-menu,
+  .screen-music-menu {
+    max-height: 82%;
+    bottom: 8px;
+  }
+
+  .screen-profile-panel,
+  #panelProfile,
+  #panelFriends,
+  #panelRoom,
+  #panelTodo {
+    top: 6px;
+    bottom: 6px;
+    right: 6px;
+    height: calc(100% - 12px);
+    max-width: calc(100% - 12px);
+  }
 }
 
 
