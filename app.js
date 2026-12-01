@@ -11539,3 +11539,591 @@ setupFullscreenController();
 
 
 
+
+// ========================================================
+// INTERACTIVE STUDY BUDDIES (ANIMATED SVG PETS & CHIBIS)
+// ========================================================
+const STUDY_BUDDIES = {
+  mochi: {
+    id: 'mochi',
+    name: 'Mochi',
+    subtitle: 'Cozy Calico Cat',
+    heartColors: ['#FF8FA3', '#FFD166', '#FFB3C6'],
+    greet: "Meow~ I'll keep you company while you study! 🐾",
+    lines: [
+      "*purrs softly* You're doing amazing, keep going! 🐾",
+      "Meow~ Remember to sip some water! 💧",
+      "*kneads desk* Cozy lofi + you = best session ever ✨",
+      "Headpats received! Focus +100% 💛",
+      "Take a tiny stretch when the timer rings, okay? 🌸",
+      "*curls tail* I'm right here cheering for you! ♪"
+    ],
+    svg: `
+      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mochiBodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFDF8"/>
+            <stop offset="100%" stop-color="#F3E6D3"/>
+          </linearGradient>
+          <linearGradient id="mochiPatchGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F4A261"/>
+            <stop offset="100%" stop-color="#E07A5F"/>
+          </linearGradient>
+        </defs>
+        <!-- Swaying Tail -->
+        <path class="buddy-tail" d="M84 86 C106 84, 112 64, 100 58 C92 54, 88 64, 94 70" fill="none" stroke="#E07A5F" stroke-width="9" stroke-linecap="round"/>
+        <path class="buddy-tail" d="M98 60 C102 58, 105 62, 101 66" fill="none" stroke="#4A352A" stroke-width="5" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="60" cy="84" rx="29" ry="24" fill="url(#mochiBodyGrad)" stroke="#4A352A" stroke-width="2.5"/>
+        <!-- Calico Belly & Side Patch -->
+        <path d="M35 76 C44 74, 48 86, 40 96 C34 92, 32 84, 35 76 Z" fill="#4A352A" opacity="0.82"/>
+        <path d="M74 72 C84 74, 88 86, 80 96 C72 90, 70 80, 74 72 Z" fill="url(#mochiPatchGrad)" opacity="0.9"/>
+        <!-- Red Collar + Gold Bell -->
+        <path d="M40 68 Q60 76 80 68" fill="none" stroke="#D9534F" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="60" cy="74" r="4.5" fill="#FFD166" stroke="#4A352A" stroke-width="1.6"/>
+        <!-- Cute Paws -->
+        <ellipse cx="47" cy="102" rx="7" ry="5" fill="#FFFDF8" stroke="#4A352A" stroke-width="2.2"/>
+        <ellipse cx="73" cy="102" rx="7" ry="5" fill="#FFFDF8" stroke="#4A352A" stroke-width="2.2"/>
+        <!-- Left & Right Ears -->
+        <g class="buddy-ear-left">
+          <path d="M32 42 L25 18 L48 31 Z" fill="url(#mochiPatchGrad)" stroke="#4A352A" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M33 37 L29 24 L42 32 Z" fill="#FFB5C2"/>
+        </g>
+        <g class="buddy-ear-right">
+          <path d="M88 42 L95 18 L72 31 Z" fill="#4A352A" stroke="#4A352A" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M87 37 L91 24 L78 32 Z" fill="#FFB5C2"/>
+        </g>
+        <!-- Head -->
+        <ellipse cx="60" cy="49" rx="31" ry="25" fill="url(#mochiBodyGrad)" stroke="#4A352A" stroke-width="2.5"/>
+        <!-- Forehead Patch -->
+        <path d="M34 36 C42 25, 56 26, 54 38 C46 42, 37 41, 34 36 Z" fill="url(#mochiPatchGrad)"/>
+        <path d="M68 27 C78 27, 87 34, 86 42 C78 41, 70 36, 68 27 Z" fill="#4A352A" opacity="0.88"/>
+        <!-- Blush Cheeks -->
+        <ellipse class="buddy-blush" cx="39" cy="55" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.55"/>
+        <ellipse class="buddy-blush" cx="81" cy="55" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.55"/>
+        <!-- Normal Blinking Eyes -->
+        <g class="buddy-eyes-normal">
+          <circle cx="46" cy="48" r="4.3" fill="#2D2226"/>
+          <circle cx="44.6" cy="46.5" r="1.5" fill="#FFF"/>
+          <circle cx="74" cy="48" r="4.3" fill="#2D2226"/>
+          <circle cx="72.6" cy="46.5" r="1.5" fill="#FFF"/>
+        </g>
+        <!-- Happy Petted Eyes (^ ^) -->
+        <g class="buddy-eyes-happy">
+          <path d="M41 49 Q46 42 51 49" fill="none" stroke="#2D2226" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M69 49 Q74 42 79 49" fill="none" stroke="#2D2226" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
+        <!-- Nose & :3 Mouth -->
+        <polygon points="58,52 62,52 60,55" fill="#FF758F"/>
+        <path d="M54 57 Q57 60 60 56 Q63 60 66 57" fill="none" stroke="#4A352A" stroke-width="2" stroke-linecap="round"/>
+        <!-- Whiskers -->
+        <line x1="25" y1="49" x2="34" y2="51" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <line x1="24" y1="55" x2="34" y2="55" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <line x1="86" y1="51" x2="95" y2="49" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <line x1="86" y1="55" x2="96" y2="55" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+    `
+  },
+
+  boba: {
+    id: 'boba',
+    name: 'Boba',
+    subtitle: 'Happy Shiba Pup',
+    heartColors: ['#FFD166', '#FF8FA3', '#A8E6CF'],
+    greet: "Woof! Boba reporting for study duty! 🦴",
+    lines: [
+      "*happy tail wags* You're the best study buddy ever! 🦴",
+      "Woof! One small step at a time, you got this! ✨",
+      "*boops your hand* More headpats please!! 🐶",
+      "Stay cozy, stay focused! Boba believes in you 💛",
+      "Did someone say study break snack?! 🍪",
+      "*barks softly* Good vibes only in this room! 🎵"
+    ],
+    svg: `
+      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shibaFur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F6BD60"/>
+            <stop offset="100%" stop-color="#E08E45"/>
+          </linearGradient>
+        </defs>
+        <!-- Fluffy Curled Tail -->
+        <path class="buddy-tail" d="M84 84 C104 78, 108 56, 94 54 C85 52, 82 64, 90 68" fill="none" stroke="#F6BD60" stroke-width="11" stroke-linecap="round"/>
+        <path class="buddy-tail" d="M92 55 C98 54, 102 58, 97 64" fill="none" stroke="#FFF6E5" stroke-width="5" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="60" cy="84" rx="28" ry="23" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5"/>
+        <ellipse cx="60" cy="87" rx="17" ry="17" fill="#FFF7EB"/>
+        <!-- Crimson Bandana -->
+        <path d="M38 68 Q60 77 82 68 L60 83 Z" fill="#E63946" stroke="#4A2E1B" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Paws -->
+        <ellipse cx="47" cy="102" rx="7" ry="5" fill="#FFF7EB" stroke="#4A2E1B" stroke-width="2.2"/>
+        <ellipse cx="73" cy="102" rx="7" ry="5" fill="#FFF7EB" stroke="#4A2E1B" stroke-width="2.2"/>
+        <!-- Perky Ears -->
+        <g class="buddy-ear-left">
+          <path d="M33 41 L24 19 L47 30 Z" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M33 36 L28 24 L42 31 Z" fill="#F9DCC4"/>
+        </g>
+        <g class="buddy-ear-right">
+          <path d="M87 41 L96 19 L73 30 Z" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M87 36 L92 24 L78 31 Z" fill="#F9DCC4"/>
+        </g>
+        <!-- Head -->
+        <ellipse cx="60" cy="49" rx="31" ry="25" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5"/>
+        <!-- Cream Shiba Cheeks Mask -->
+        <path d="M31 51 C33 38, 47 41, 60 47 C73 41, 87 38, 89 51 C90 64, 77 73, 60 73 C43 73, 30 64, 31 51 Z" fill="#FFF7EB"/>
+        <!-- Cute Tan Eyebrow Dots -->
+        <ellipse cx="46" cy="39" rx="3.4" ry="2.2" fill="#FFF7EB"/>
+        <ellipse cx="74" cy="39" rx="3.4" ry="2.2" fill="#FFF7EB"/>
+        <!-- Blush -->
+        <ellipse class="buddy-blush" cx="38" cy="56" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.6"/>
+        <ellipse class="buddy-blush" cx="82" cy="56" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.6"/>
+        <!-- Normal Eyes -->
+        <g class="buddy-eyes-normal">
+          <circle cx="47" cy="48" r="4.2" fill="#2A1A12"/>
+          <circle cx="45.6" cy="46.5" r="1.5" fill="#FFF"/>
+          <circle cx="73" cy="48" r="4.2" fill="#2A1A12"/>
+          <circle cx="71.6" cy="46.5" r="1.5" fill="#FFF"/>
+        </g>
+        <!-- Happy Eyes (> <) -->
+        <g class="buddy-eyes-happy">
+          <path d="M42 45 L49 48.5 L42 52" fill="none" stroke="#2A1A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M78 45 L71 48.5 L78 52" fill="none" stroke="#2A1A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- Nose & Happy Tongue -->
+        <ellipse cx="60" cy="53" rx="3.8" ry="2.6" fill="#2A1A12"/>
+        <path d="M55 58 Q60 64 65 58" fill="#FF758F" stroke="#4A2E1B" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    `
+  },
+
+  doro: {
+    id: 'doro',
+    name: 'Doro',
+    subtitle: 'Doro Chibi',
+    heartColors: ['#FF70A6', '#FF9770', '#E9FF70'],
+    greet: "Dororo~!! Doro is here to supervise your study! ✨",
+    lines: [
+      "*chibi wiggle* Dororo~ focus mode activated! ✨",
+      "No thoughts, just lofi beats and good grades ♡",
+      "*squishes cheeks* Hey!! That tickles!! >w<",
+      "Doro grants you +50 braincells for this task! 🧠✨",
+      "Are we winning the productivity war? Yes we are! 🔥",
+      "*happy bounce* Pat pat pat = infinite motivation!"
+    ],
+    svg: `
+      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="doroHair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFB3D9"/>
+            <stop offset="100%" stop-color="#FF7EB6"/>
+          </linearGradient>
+          <linearGradient id="doroHoodie" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFF5FA"/>
+            <stop offset="100%" stop-color="#E8D7F1"/>
+          </linearGradient>
+        </defs>
+        <!-- Back Twin-Tails -->
+        <path class="buddy-ear-left" d="M30 48 C16 54, 14 76, 26 84 C32 80, 34 64, 34 52 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.2"/>
+        <path class="buddy-ear-right" d="M90 48 C104 54, 106 76, 94 84 C88 80, 86 64, 86 52 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.2"/>
+        <!-- Chibi Cozy Hoodie Body -->
+        <path d="M40 70 C36 74, 34 94, 38 102 L82 102 C86 94, 84 74, 80 70 Z" fill="url(#doroHoodie)" stroke="#4A2545" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Tiny Chibi Hands -->
+        <circle cx="38" cy="88" r="6" fill="#FFE6D9" stroke="#4A2545" stroke-width="2"/>
+        <circle cx="82" cy="88" r="6" fill="#FFE6D9" stroke="#4A2545" stroke-width="2"/>
+        <!-- Hoodie Collar Bow -->
+        <path d="M52 72 Q60 77 68 72" fill="none" stroke="#FF7EB6" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Ahoge (bouncy top hair strand) -->
+        <path class="buddy-ahoge" d="M60 21 C56 8, 70 7, 67 19" fill="none" stroke="#FF7EB6" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Chibi Head -->
+        <ellipse cx="60" cy="47" rx="28" ry="25" fill="#FFE6D9" stroke="#4A2545" stroke-width="2.4"/>
+        <!-- Iconic Pink Hair Bangs -->
+        <path d="M30 47 C29 26, 45 18, 60 18 C75 18, 91 26, 90 47 C85 37, 77 33, 72 41 C67 32, 59 31, 56 41 C51 32, 40 34, 30 47 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.3" stroke-linejoin="round"/>
+        <!-- Rosy Chibi Blush -->
+        <ellipse class="buddy-blush" cx="40" cy="56" rx="5.5" ry="3" fill="#FF6B9D" opacity="0.65"/>
+        <ellipse class="buddy-blush" cx="80" cy="56" rx="5.5" ry="3" fill="#FF6B9D" opacity="0.65"/>
+        <!-- Big Sparkly Chibi Eyes -->
+        <g class="buddy-eyes-normal">
+          <ellipse cx="47" cy="49" rx="5" ry="5.8" fill="#3B1D38"/>
+          <ellipse cx="47" cy="50.5" rx="3.4" ry="3" fill="#FF6B9D"/>
+          <circle cx="45.3" cy="46.5" r="1.8" fill="#FFF"/>
+          <circle cx="49" cy="51.5" r="0.9" fill="#FFF"/>
+          <ellipse cx="73" cy="49" rx="5" ry="5.8" fill="#3B1D38"/>
+          <ellipse cx="73" cy="50.5" rx="3.4" ry="3" fill="#FF6B9D"/>
+          <circle cx="71.3" cy="46.5" r="1.8" fill="#FFF"/>
+          <circle cx="75" cy="51.5" r="0.9" fill="#FFF"/>
+        </g>
+        <!-- Mischievous Happy (> <) Eyes when petted -->
+        <g class="buddy-eyes-happy">
+          <path d="M41 46 L49 50 L41 54" fill="none" stroke="#3B1D38" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M79 46 L71 50 L79 54" fill="none" stroke="#3B1D38" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- Iconic Doro :3 Smug Smile -->
+        <path d="M54 58 Q57 62 60 58 Q63 62 66 58" fill="none" stroke="#4A2545" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `
+  },
+
+  fibi: {
+    id: 'fibi',
+    name: 'Fibi',
+    subtitle: 'Fibi Chibi',
+    heartColors: ['#B8C0FF', '#FFD166', '#FFAFCC'],
+    greet: "Hii~ Fibi is cozy and ready to study with you! ⭐",
+    lines: [
+      "*sparkles* You're shining so bright today! ⭐",
+      "Comfy oversized sleeves + lofi = unstoppable! 💙",
+      "*happy bounce* Thank you for the headpats~ ♡",
+      "Let's finish one more page together! 📖✨",
+      "Starlight check: you're doing super well! 🌟",
+      "*cozy nod* Don't forget to rest your eyes too~"
+    ],
+    svg: `
+      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fibiHair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D8CCFF"/>
+            <stop offset="100%" stop-color="#9D8DF1"/>
+          </linearGradient>
+          <linearGradient id="fibiSweater" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A0C4FF"/>
+            <stop offset="100%" stop-color="#729CE8"/>
+          </linearGradient>
+        </defs>
+        <!-- Twin Space Buns -->
+        <circle class="buddy-ear-left" cx="34" cy="26" r="10" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.2"/>
+        <circle class="buddy-ear-right" cx="86" cy="26" r="10" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.2"/>
+        <!-- Ribbon Ties -->
+        <circle cx="38" cy="31" r="3.5" fill="#FFD166"/>
+        <circle cx="82" cy="31" r="3.5" fill="#FFD166"/>
+        <!-- Oversized Cozy Sweater -->
+        <path d="M36 70 C30 78, 30 96, 36 102 L84 102 C90 96, 90 78, 84 70 Z" fill="url(#fibiSweater)" stroke="#382B54" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Fluffy Sweater Sleeves -->
+        <ellipse cx="35" cy="87" rx="8" ry="6" fill="#BDE0FE" stroke="#382B54" stroke-width="2"/>
+        <ellipse cx="85" cy="87" rx="8" ry="6" fill="#BDE0FE" stroke="#382B54" stroke-width="2"/>
+        <!-- Head -->
+        <ellipse cx="60" cy="48" rx="28" ry="25" fill="#FFECE4" stroke="#382B54" stroke-width="2.4"/>
+        <!-- Pastel Lavender Hair & Bangs -->
+        <path d="M31 48 C30 27, 45 20, 60 20 C75 20, 90 27, 89 48 C83 38, 76 36, 70 42 C64 34, 56 34, 50 42 C44 36, 37 38, 31 48 Z" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.3" stroke-linejoin="round"/>
+        <!-- Golden Star Hairclip -->
+        <polygon points="77,31 79,35 83,35 80,38 81,42 77,40 73,42 74,38 71,35 75,35" fill="#FFD166" stroke="#382B54" stroke-width="1.2"/>
+        <!-- Blush -->
+        <ellipse class="buddy-blush" cx="40" cy="56" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.6"/>
+        <ellipse class="buddy-blush" cx="80" cy="56" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.6"/>
+        <!-- Normal Starry Eyes -->
+        <g class="buddy-eyes-normal">
+          <ellipse cx="47" cy="49" rx="4.8" ry="5.5" fill="#2E234E"/>
+          <ellipse cx="47" cy="50.5" rx="3.1" ry="2.8" fill="#8C7AE6"/>
+          <circle cx="45.5" cy="46.5" r="1.8" fill="#FFF"/>
+          <circle cx="49" cy="51.5" r="0.9" fill="#FFF"/>
+          <ellipse cx="73" cy="49" rx="4.8" ry="5.5" fill="#2E234E"/>
+          <ellipse cx="73" cy="50.5" rx="3.1" ry="2.8" fill="#8C7AE6"/>
+          <circle cx="71.5" cy="46.5" r="1.8" fill="#FFF"/>
+          <circle cx="75" cy="51.5" r="0.9" fill="#FFF"/>
+        </g>
+        <!-- Happy Eyes (^ ^) -->
+        <g class="buddy-eyes-happy">
+          <path d="M41 50 Q47 43 53 50" fill="none" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M67 50 Q73 43 79 50" fill="none" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
+        <!-- Sweet Smile -->
+        <path d="M55 57 Q60 62 65 57" fill="none" stroke="#382B54" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `
+  }
+};
+
+function setupStudyBuddies() {
+  const widget = document.getElementById('studyBuddyWidget');
+  const stage = document.getElementById('buddyCharacterStage');
+  const bubble = document.getElementById('buddySpeechBubble');
+  const heartsLayer = document.getElementById('buddyHeartsLayer');
+  const toggleBtn = document.getElementById('toggleBuddyBtn');
+  const menu = document.getElementById('screenBuddyMenu');
+  const closeMenuBtn = document.getElementById('closeBuddyMenuBtn');
+  const grid = document.getElementById('screenBuddyGrid');
+  const removeBtn = document.getElementById('removeBuddyBtn');
+  const removeQuickBtn = document.getElementById('buddyRemoveQuickBtn');
+  const switchBtn = document.getElementById('buddySwitchBtn');
+
+  if (!widget || !stage || !menu || !grid) return;
+
+  let activeBuddyId = null;
+  let bubbleTimer = null;
+  let petTimer = null;
+  let lastLineIdx = -1;
+
+  function playSoftPetChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now); // D5
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.11); // A5
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } catch (_) {}
+  }
+
+  function showSpeechBubble(text) {
+    if (!bubble || !text) return;
+    bubble.textContent = text;
+    bubble.classList.add('visible');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => {
+      bubble.classList.remove('visible');
+    }, 3400);
+  }
+
+  function spawnPetHearts(colors) {
+    if (!heartsLayer) return;
+    const symbols = ['♥', '✦', '♡', '✨'];
+    for (let i = 0; i < 4; i++) {
+      const el = document.createElement('span');
+      el.className = 'buddy-heart-particle';
+      el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      const driftX = Math.round((Math.random() - 0.5) * 62);
+      const startLeft = 36 + Math.round((Math.random() - 0.5) * 28);
+      el.style.left = `${startLeft}%`;
+      el.style.setProperty('--drift-x', `${driftX}px`);
+      el.style.color = colors[i % colors.length] || '#FF8FA3';
+      el.style.animationDelay = `${i * 65}ms`;
+      heartsLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+  }
+
+  function petActiveBuddy() {
+    const buddy = STUDY_BUDDIES[activeBuddyId];
+    if (!buddy) return;
+
+    widget.classList.remove('petted');
+    void widget.offsetWidth; // restart animation
+    widget.classList.add('petted');
+    clearTimeout(petTimer);
+    petTimer = setTimeout(() => widget.classList.remove('petted'), 750);
+
+    spawnPetHearts(buddy.heartColors);
+    playSoftPetChime();
+
+    // Pick a cute line (avoid repeating the exact same line twice in a row)
+    let idx = Math.floor(Math.random() * buddy.lines.length);
+    if (buddy.lines.length > 1 && idx === lastLineIdx) {
+      idx = (idx + 1) % buddy.lines.length;
+    }
+    lastLineIdx = idx;
+    showSpeechBubble(buddy.lines[idx]);
+  }
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    Object.values(STUDY_BUDDIES).forEach((buddy) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `buddy-card${activeBuddyId === buddy.id ? ' active' : ''}`;
+      card.innerHTML = `
+        <div class="buddy-card-avatar">${buddy.svg}</div>
+        <span class="buddy-card-name">${buddy.name}</span>
+        <span class="buddy-card-sub">${buddy.subtitle}</span>
+      `;
+      card.addEventListener('click', () => {
+        selectBuddy(buddy.id, true);
+        toggleMenu(false);
+      });
+      grid.appendChild(card);
+    });
+    if (removeBtn) {
+      removeBtn.disabled = !activeBuddyId;
+    }
+  }
+
+  function selectBuddy(buddyId, announce = false) {
+    if (!buddyId || !STUDY_BUDDIES[buddyId]) {
+      activeBuddyId = null;
+      widget.classList.add('hidden');
+      stage.innerHTML = '';
+      if (toggleBtn) toggleBtn.classList.remove('active');
+      try { localStorage.removeItem('lofify_study_buddy'); } catch (_) {}
+      renderGrid();
+      return;
+    }
+
+    const buddy = STUDY_BUDDIES[buddyId];
+    activeBuddyId = buddy.id;
+    stage.innerHTML = buddy.svg;
+    widget.classList.remove('hidden');
+    if (toggleBtn) toggleBtn.classList.add('active');
+    try { localStorage.setItem('lofify_study_buddy', buddy.id); } catch (_) {}
+    renderGrid();
+
+    if (announce) {
+      spawnPetHearts(buddy.heartColors);
+      showSpeechBubble(buddy.greet);
+    }
+  }
+
+  function toggleMenu(open) {
+    const shouldOpen = open !== undefined ? open : !menu.classList.contains('active');
+    menu.classList.toggle('active', shouldOpen);
+    if (shouldOpen) {
+      renderGrid();
+      // Close other screen menus if open so they don't overlap
+      const themeMenu = document.getElementById('screenThemeMenu');
+      const musicMenu = document.getElementById('screenMusicMenu');
+      if (themeMenu) themeMenu.classList.remove('active');
+      if (musicMenu) musicMenu.classList.remove('active');
+    }
+  }
+
+  // Restore saved buddy & position
+  try {
+    const savedPos = JSON.parse(localStorage.getItem('lofify_buddy_pos'));
+    if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+      const container = widget.offsetParent || document.getElementById('roomContainer');
+      if (container) {
+        const maxLeft = Math.max(6, container.clientWidth - 90);
+        const maxTop = Math.max(6, container.clientHeight - 90);
+        widget.style.left = `${Math.max(6, Math.min(maxLeft, savedPos.left))}px`;
+        widget.style.top = `${Math.max(6, Math.min(maxTop, savedPos.top))}px`;
+        widget.style.bottom = 'auto';
+        widget.style.right = 'auto';
+      }
+    }
+    const savedBuddy = localStorage.getItem('lofify_study_buddy');
+    if (savedBuddy && STUDY_BUDDIES[savedBuddy]) {
+      selectBuddy(savedBuddy, false);
+    } else {
+      renderGrid();
+    }
+  } catch (_) {
+    renderGrid();
+  }
+
+  // Free 2D dragging + click-to-pet
+  let isDragging = false;
+  let hasMoved = false;
+  let startX = 0;
+  let startY = 0;
+  let initLeft = 0;
+  let initTop = 0;
+
+  const onPointerDown = (e) => {
+    if (e.target.closest('.buddy-mini-btn')) return;
+    isDragging = true;
+    hasMoved = false;
+
+    if (widget.setPointerCapture && e.pointerId !== undefined) {
+      try { widget.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    startX = e.clientX;
+    startY = e.clientY;
+    const container = widget.offsetParent || document.getElementById('roomContainer') || document.body;
+    const containerRect = container.getBoundingClientRect();
+    const widgetRect = widget.getBoundingClientRect();
+    initLeft = widgetRect.left - containerRect.left;
+    initTop = widgetRect.top - containerRect.top;
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+  };
+
+  const onPointerMove = (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!hasMoved && Math.hypot(dx, dy) > 5) {
+      hasMoved = true;
+      widget.classList.add('dragging');
+      widget.style.bottom = 'auto';
+      widget.style.right = 'auto';
+    }
+
+    if (hasMoved) {
+      e.preventDefault();
+      const container = widget.offsetParent || document.getElementById('roomContainer') || document.body;
+      const maxLeft = Math.max(6, container.clientWidth - widget.offsetWidth - 6);
+      const maxTop = Math.max(6, container.clientHeight - widget.offsetHeight - 6);
+      widget.style.left = `${Math.max(6, Math.min(maxLeft, initLeft + dx))}px`;
+      widget.style.top = `${Math.max(6, Math.min(maxTop, initTop + dy))}px`;
+    }
+  };
+
+  const onPointerUp = (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    widget.classList.remove('dragging');
+    if (widget.releasePointerCapture && e && e.pointerId !== undefined) {
+      try { widget.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+
+    if (hasMoved) {
+      const curLeft = parseFloat(widget.style.left);
+      const curTop = parseFloat(widget.style.top);
+      if (!isNaN(curLeft) && !isNaN(curTop)) {
+        try { localStorage.setItem('lofify_buddy_pos', JSON.stringify({ left: curLeft, top: curTop })); } catch (_) {}
+      }
+    } else {
+      petActiveBuddy();
+    }
+  };
+
+  stage.addEventListener('pointerdown', onPointerDown);
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+  }
+  if (closeMenuBtn) {
+    closeMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(false);
+    });
+  }
+  if (switchBtn) {
+    switchBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(true);
+    });
+  }
+  if (removeBtn) {
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectBuddy(null);
+      toggleMenu(false);
+    });
+  }
+  if (removeQuickBtn) {
+    removeQuickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectBuddy(null);
+      if (typeof showRoomToast === 'function') {
+        showRoomToast('🐾 Study Buddy removed — tap the paw icon anytime to bring them back!');
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (menu.classList.contains('active')) {
+      if (!menu.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target)) && (!switchBtn || !switchBtn.contains(e.target))) {
+        toggleMenu(false);
+      }
+    }
+  });
+}
+
+setupStudyBuddies();

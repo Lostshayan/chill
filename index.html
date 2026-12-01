@@ -106,7 +106,7 @@
   <meta name="apple-mobile-web-app-title" content="Lofify">
 
   <!-- Core Styles -->
-  <link rel="stylesheet" href="style.css?v=lofify_v9">
+  <link rel="stylesheet" href="style.css?v=lofify_v10">
 <body>
   <!-- Instant Session Detector: Prevents landing page flash if user is already authenticated or guest -->
   <script>
@@ -668,6 +668,41 @@
       <span class="dock-pill-dot youtube" id="dockPillDot"></span>
       <span class="dock-pill-label" id="dockPillLabel">YouTube Active</span>
       <button class="dock-pill-expand-btn" id="dockPillExpandBtn" title="Expand Player"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+    </div>
+
+    <!-- Interactive Study Buddy Widget (Inside CRT Screen) -->
+    <div class="study-buddy-widget hidden" id="studyBuddyWidget">
+      <div class="buddy-speech-bubble" id="buddySpeechBubble" aria-live="polite"></div>
+      <div class="buddy-hearts-layer" id="buddyHeartsLayer"></div>
+      <div class="buddy-actions-bar">
+        <button type="button" class="buddy-mini-btn" id="buddySwitchBtn" title="Switch Study Buddy">
+          <i class="fa-solid fa-repeat"></i>
+        </button>
+        <button type="button" class="buddy-mini-btn close" id="buddyRemoveQuickBtn" title="Remove Study Buddy">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="buddy-character-stage" id="buddyCharacterStage" title="Click to pet • Drag to move"></div>
+      <div class="buddy-ground-shadow"></div>
+    </div>
+
+    <!-- On-Screen Study Buddy Picker Menu -->
+    <div class="screen-buddy-menu" id="screenBuddyMenu">
+      <div class="screen-buddy-header">
+        <span class="screen-buddy-headline"><i class="fa-solid fa-paw"></i> STUDY BUDDIES</span>
+        <button type="button" class="screen-theme-close-btn" id="closeBuddyMenuBtn" title="Close Study Buddies">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="screen-buddy-grid" id="screenBuddyGrid">
+        <!-- Populated dynamically by JS with animated SVG previews -->
+      </div>
+      <div class="screen-buddy-footer">
+        <span class="buddy-footer-hint"><i class="fa-regular fa-hand-pointer"></i> Click buddy to pet • Drag to move</span>
+        <button type="button" class="buddy-remove-btn" id="removeBuddyBtn">
+          <i class="fa-solid fa-eye-slash"></i> Remove Buddy
+        </button>
+      </div>
     </div>
 
     <!-- On-Screen TV Theme Selector Menu -->
@@ -1557,6 +1592,9 @@
         <button class="tv-small-btn" id="toggleTimerBtn" title="Toggle Timer">
           <i class="fa-solid fa-stopwatch"></i>
         </button>
+        <button class="tv-small-btn" id="toggleBuddyBtn" title="Study Buddies (Pet & Chill)">
+          <i class="fa-solid fa-paw"></i>
+        </button>
         <button class="tv-small-btn" id="toggleTodoBtn" title="Study Checklist & To-Do List">
           <i class="fa-solid fa-list-check"></i>
         </button>
@@ -1898,6 +1936,6 @@
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=lofify_v9" defer></script>
+  <script src="app.js?v=lofify_v10" defer></script>
 </body>
 </html>
