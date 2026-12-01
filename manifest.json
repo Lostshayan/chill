@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#0d0a09",
   "theme_color": "#18120e",
-  "orientation": "any",
+  "orientation": "portrait",
   "categories": ["music", "productivity", "lifestyle", "education"],
   "icons": [
     {
