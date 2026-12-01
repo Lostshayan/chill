@@ -5743,6 +5743,12 @@ canvas {
   font-size: 0.82rem;
 }
 
+.screen-buddy-btn.active {
+  border-color: rgba(212, 163, 115, 0.72) !important;
+  background: rgba(212, 163, 115, 0.24) !important;
+  color: #FFFFFF !important;
+}
+
 .screen-chat-badge {
   background: #E76F51;
   color: #FFF;

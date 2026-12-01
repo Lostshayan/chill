@@ -1,5 +1,5 @@
 // Lofify Service Worker - Offline Caching & PWA Support
-const CACHE_NAME = 'lofify-pwa-v9';
+const CACHE_NAME = 'lofify-pwa-v10';
 
 const STATIC_ASSETS = [
   '/',
