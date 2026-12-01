@@ -115,6 +115,44 @@ body {
   font-feature-settings: "tnum";
 }
 
+/* Restore Timer Pill (Top Center, shown when timer is hidden) */
+.screen-timer-restore-btn {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 24px;
+  background: rgba(16, 12, 20, 0.56);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(212, 163, 115, 0.4);
+  color: #F4E1C8;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.screen-timer-restore-btn:hover {
+  background: rgba(212, 163, 115, 0.22);
+  border-color: rgba(212, 163, 115, 0.75);
+  color: #FFFFFF;
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.screen-timer-restore-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px);
+}
+
 /* Inside-Screen Focus & Rest Pomodoro Timer Widget (Top Center) */
 .screen-timer-widget {
   position: absolute;
@@ -126,6 +164,7 @@ body {
   flex-direction: column;
   align-items: center;
   user-select: none;
+  touch-action: none;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
@@ -4579,19 +4618,44 @@ canvas {
     border: 1px solid rgba(212, 163, 115, 0.25) !important;
   }
 
-  .screen-timer-widget {
-    top: 36px !important;
+  .screen-timer-restore-btn {
+    top: 8px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    gap: 5px;
+  }
+
+  .screen-timer-widget:not(.is-moved) {
+    top: 36px;
   }
 
   .timer-pill {
-    padding: 4px 10px 4px 12px !important;
-    gap: 8px !important;
-    border-radius: 18px !important;
+    padding: 7px 14px 7px 14px !important;
+    gap: 10px !important;
+    border-radius: 22px !important;
     background: rgba(18, 14, 12, 0.85) !important;
   }
 
+  .timer-drag-handle {
+    font-size: 0.92rem !important;
+    padding: 4px 4px 4px 0 !important;
+  }
+
   .timer-time-display {
-    font-size: 1.25rem !important;
+    font-size: 1.5rem !important;
+  }
+
+  .timer-action-btn {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .timer-settings-modal {
+    width: 245px !important;
+    padding: 12px !important;
+    max-height: 185px;
+    overflow-y: auto;
   }
 
   /* ON-SCREEN CRT THEME MENU (INSIDE CRT SCREEN) */
@@ -5598,12 +5662,12 @@ canvas {
   }
 
   .timer-pill {
-    padding: 4px 8px 4px 10px;
-    gap: 6px;
+    padding: 6px 12px 6px 12px !important;
+    gap: 8px !important;
   }
 
   .timer-time-display {
-    font-size: 1.20rem;
+    font-size: 1.38rem !important;
   }
 }
 

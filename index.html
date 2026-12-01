@@ -106,7 +106,7 @@
   <meta name="apple-mobile-web-app-title" content="Lofify">
 
   <!-- Core Styles -->
-  <link rel="stylesheet" href="style.css?v=lofify_v8">
+  <link rel="stylesheet" href="style.css?v=lofify_v9">
 <body>
   <!-- Instant Session Detector: Prevents landing page flash if user is already authenticated or guest -->
   <script>
@@ -558,6 +558,12 @@
       </button>
     </div>
 
+    <!-- Restore Timer Pill (Visible when Timer Widget is hidden) -->
+    <button type="button" class="screen-timer-restore-btn hidden" id="restoreTimerBtn" title="Show Focus Timer">
+      <i class="fa-solid fa-stopwatch"></i>
+      <span>Timer</span>
+    </button>
+
     <!-- Focus & Rest Timer Widget (Inside CRT Screen, Top Center) -->
     <div class="screen-timer-widget" id="screenTimerWidget">
       <!-- Main Timer Pill Display -->
@@ -614,16 +620,32 @@
             <label for="focusTimeInput"><i class="fa-solid fa-stopwatch"></i> Study (min)</label>
             <div class="time-stepper">
               <button type="button" class="stepper-btn" id="focusDecBtn">-</button>
-              <input type="number" id="focusTimeInput" min="1" max="180" value="25">
+              <input type="number" id="focusTimeInput" min="0" max="180" value="25">
               <button type="button" class="stepper-btn" id="focusIncBtn">+</button>
+            </div>
+          </div>
+          <div class="timer-input-item">
+            <label for="focusSecInput"><i class="fa-regular fa-hourglass-half"></i> Study (sec)</label>
+            <div class="time-stepper">
+              <button type="button" class="stepper-btn" id="focusSecDecBtn">-</button>
+              <input type="number" id="focusSecInput" min="0" max="59" value="0">
+              <button type="button" class="stepper-btn" id="focusSecIncBtn">+</button>
             </div>
           </div>
           <div class="timer-input-item">
             <label for="restTimeInput"><i class="fa-solid fa-mug-hot"></i> Rest (min)</label>
             <div class="time-stepper">
               <button type="button" class="stepper-btn" id="restDecBtn">-</button>
-              <input type="number" id="restTimeInput" min="1" max="60" value="5">
+              <input type="number" id="restTimeInput" min="0" max="60" value="5">
               <button type="button" class="stepper-btn" id="restIncBtn">+</button>
+            </div>
+          </div>
+          <div class="timer-input-item">
+            <label for="restSecInput"><i class="fa-regular fa-clock"></i> Rest (sec)</label>
+            <div class="time-stepper">
+              <button type="button" class="stepper-btn" id="restSecDecBtn">-</button>
+              <input type="number" id="restSecInput" min="0" max="59" value="0">
+              <button type="button" class="stepper-btn" id="restSecIncBtn">+</button>
             </div>
           </div>
         </div>
@@ -1876,6 +1898,6 @@
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=lofify_v8" defer></script>
+  <script src="app.js?v=lofify_v9" defer></script>
 </body>
 </html>

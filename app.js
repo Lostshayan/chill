@@ -579,6 +579,7 @@ const elTimerResetBtn = document.getElementById('timerResetBtn');
 const elTimerSettingsBtn = document.getElementById('timerSettingsBtn');
 const elCloseTimerBtn = document.getElementById('closeTimerBtn');
 const elToggleTimerBtn = document.getElementById('toggleTimerBtn');
+const elRestoreTimerBtn = document.getElementById('restoreTimerBtn');
 
 // Timer Settings Elements
 const elTimerSettingsModal = document.getElementById('timerSettingsModal');
@@ -586,11 +587,17 @@ const elCloseTimerSettingsBtn = document.getElementById('closeTimerSettingsBtn')
 const elPreset25_5 = document.getElementById('preset25_5');
 const elPreset50_10 = document.getElementById('preset50_10');
 const elFocusTimeInput = document.getElementById('focusTimeInput');
+const elFocusSecInput = document.getElementById('focusSecInput');
 const elRestTimeInput = document.getElementById('restTimeInput');
+const elRestSecInput = document.getElementById('restSecInput');
 const elFocusDecBtn = document.getElementById('focusDecBtn');
 const elFocusIncBtn = document.getElementById('focusIncBtn');
+const elFocusSecDecBtn = document.getElementById('focusSecDecBtn');
+const elFocusSecIncBtn = document.getElementById('focusSecIncBtn');
 const elRestDecBtn = document.getElementById('restDecBtn');
 const elRestIncBtn = document.getElementById('restIncBtn');
+const elRestSecDecBtn = document.getElementById('restSecDecBtn');
+const elRestSecIncBtn = document.getElementById('restSecIncBtn');
 const elTimerStartApplyBtn = document.getElementById('timerStartApplyBtn');
 
 const elPanelTodo = document.getElementById('panelTodo');
@@ -6066,12 +6073,33 @@ function startClock() {
 // // Focus & Rest Pomodoro Timer Logic
 let timerState = {
   focusMinutes: 25,
+  focusSeconds: 0,
   restMinutes: 5,
+  restSeconds: 0,
   currentPhase: 'focus', // 'focus' | 'rest'
   remainingSeconds: 25 * 60,
   isRunning: false,
   intervalId: null
 };
+
+function getPhaseTotalSeconds(phase) {
+  if (phase === 'rest') {
+    return Math.max(1, (timerState.restMinutes || 0) * 60 + (timerState.restSeconds || 0));
+  }
+  return Math.max(1, (timerState.focusMinutes || 0) * 60 + (timerState.focusSeconds || 0));
+}
+
+function setTimerVisible(visible) {
+  if (elScreenTimerWidget) {
+    elScreenTimerWidget.classList.toggle('hidden', !visible);
+  }
+  if (elRestoreTimerBtn) {
+    elRestoreTimerBtn.classList.toggle('hidden', visible);
+  }
+  if (elToggleTimerBtn) {
+    elToggleTimerBtn.classList.toggle('active', visible);
+  }
+}
 
 function formatTimerTime(secs) {
   const m = Math.floor(secs / 60);
@@ -6133,13 +6161,14 @@ function tickTimer() {
     playTimerChime();
     if (timerState.currentPhase === 'focus') {
       if (typeof recordCompletedFocusSession === 'function') {
-        recordCompletedFocusSession(timerState.focusMinutes);
+        const completedMins = Math.max(1, Math.round(getPhaseTotalSeconds('focus') / 60));
+        recordCompletedFocusSession(completedMins);
       }
       timerState.currentPhase = 'rest';
-      timerState.remainingSeconds = timerState.restMinutes * 60;
+      timerState.remainingSeconds = getPhaseTotalSeconds('rest');
     } else {
       timerState.currentPhase = 'focus';
-      timerState.remainingSeconds = timerState.focusMinutes * 60;
+      timerState.remainingSeconds = getPhaseTotalSeconds('focus');
     }
     updateTimerUI();
     broadcastTimerAction('phase_transition');
@@ -6153,7 +6182,9 @@ function getTimerSyncPayload(action = 'sync') {
     currentPhase: timerState.currentPhase,
     remainingSeconds: timerState.remainingSeconds,
     focusMinutes: timerState.focusMinutes,
+    focusSeconds: timerState.focusSeconds,
     restMinutes: timerState.restMinutes,
+    restSeconds: timerState.restSeconds,
     timestamp: Date.now()
   };
 }
@@ -6174,7 +6205,7 @@ function startTimer(isRemote = false) {
   if (timerState.intervalId) clearInterval(timerState.intervalId);
   timerState.intervalId = setInterval(tickTimer, 1000);
   updateTimerUI();
-  if (elScreenTimerWidget) elScreenTimerWidget.classList.remove('hidden');
+  setTimerVisible(true);
   if (!isRemote) {
     broadcastTimerAction('start');
   }
@@ -6200,7 +6231,7 @@ function resetTimer(isRemote = false) {
   }
   timerState.isRunning = false;
   timerState.currentPhase = 'focus';
-  timerState.remainingSeconds = (timerState.focusMinutes || 25) * 60;
+  timerState.remainingSeconds = getPhaseTotalSeconds('focus');
   updateTimerUI();
   if (!isRemote) {
     broadcastTimerAction('reset');
@@ -6210,10 +6241,14 @@ function resetTimer(isRemote = false) {
 function handleTimerRoomSync(timerData) {
   if (!timerData) return;
 
-  if (timerData.focusMinutes) timerState.focusMinutes = timerData.focusMinutes;
-  if (timerData.restMinutes) timerState.restMinutes = timerData.restMinutes;
+  if (timerData.focusMinutes !== undefined) timerState.focusMinutes = timerData.focusMinutes;
+  if (timerData.focusSeconds !== undefined) timerState.focusSeconds = timerData.focusSeconds;
+  if (timerData.restMinutes !== undefined) timerState.restMinutes = timerData.restMinutes;
+  if (timerData.restSeconds !== undefined) timerState.restSeconds = timerData.restSeconds;
   if (elFocusTimeInput) elFocusTimeInput.value = timerState.focusMinutes;
+  if (elFocusSecInput) elFocusSecInput.value = timerState.focusSeconds;
   if (elRestTimeInput) elRestTimeInput.value = timerState.restMinutes;
+  if (elRestSecInput) elRestSecInput.value = timerState.restSeconds;
 
   if (timerData.action === 'reset') {
     resetTimer(true);
@@ -6247,8 +6282,8 @@ function handleTimerRoomSync(timerData) {
     }
   }
 
-  if (elScreenTimerWidget && timerData.isRunning) {
-    elScreenTimerWidget.classList.remove('hidden');
+  if (timerData.isRunning) {
+    setTimerVisible(true);
   }
 }
 
@@ -6306,7 +6341,9 @@ function setupFocusTimer() {
   // Preset Buttons
   function selectPreset(focus, rest, activeBtn) {
     if (elFocusTimeInput) elFocusTimeInput.value = focus;
+    if (elFocusSecInput) elFocusSecInput.value = 0;
     if (elRestTimeInput) elRestTimeInput.value = rest;
+    if (elRestSecInput) elRestSecInput.value = 0;
     document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.remove('active'));
     if (activeBtn) activeBtn.classList.add('active');
   }
@@ -6321,47 +6358,80 @@ function setupFocusTimer() {
   // Stepper Buttons
   function adjustInput(input, delta, min, max) {
     if (!input) return;
-    let val = (parseInt(input.value, 10) || min) + delta;
+    const parsed = parseInt(input.value, 10);
+    let val = (Number.isNaN(parsed) ? min : parsed) + delta;
     val = Math.max(min, Math.min(max, val));
     input.value = val;
     document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.remove('active'));
   }
 
-  if (elFocusDecBtn) elFocusDecBtn.addEventListener('click', () => adjustInput(elFocusTimeInput, -1, 1, 180));
-  if (elFocusIncBtn) elFocusIncBtn.addEventListener('click', () => adjustInput(elFocusTimeInput, 1, 1, 180));
-  if (elRestDecBtn) elRestDecBtn.addEventListener('click', () => adjustInput(elRestTimeInput, -1, 1, 60));
-  if (elRestIncBtn) elRestIncBtn.addEventListener('click', () => adjustInput(elRestTimeInput, 1, 1, 60));
+  if (elFocusDecBtn) elFocusDecBtn.addEventListener('click', () => adjustInput(elFocusTimeInput, -1, 0, 180));
+  if (elFocusIncBtn) elFocusIncBtn.addEventListener('click', () => adjustInput(elFocusTimeInput, 1, 0, 180));
+  if (elFocusSecDecBtn) elFocusSecDecBtn.addEventListener('click', () => adjustInput(elFocusSecInput, -5, 0, 59));
+  if (elFocusSecIncBtn) elFocusSecIncBtn.addEventListener('click', () => adjustInput(elFocusSecInput, 5, 0, 59));
+  if (elRestDecBtn) elRestDecBtn.addEventListener('click', () => adjustInput(elRestTimeInput, -1, 0, 60));
+  if (elRestIncBtn) elRestIncBtn.addEventListener('click', () => adjustInput(elRestTimeInput, 1, 0, 60));
+  if (elRestSecDecBtn) elRestSecDecBtn.addEventListener('click', () => adjustInput(elRestSecInput, -5, 0, 59));
+  if (elRestSecIncBtn) elRestSecIncBtn.addEventListener('click', () => adjustInput(elRestSecInput, 5, 0, 59));
 
   // Start & Apply button in settings
   if (elTimerStartApplyBtn) {
     elTimerStartApplyBtn.addEventListener('click', () => {
-      const fMin = Math.max(1, Math.min(180, parseInt(elFocusTimeInput.value, 10) || 25));
-      const rMin = Math.max(1, Math.min(60, parseInt(elRestTimeInput.value, 10) || 5));
+      let fMin = Math.max(0, Math.min(180, parseInt(elFocusTimeInput.value, 10) || 0));
+      let fSec = Math.max(0, Math.min(59, parseInt(elFocusSecInput ? elFocusSecInput.value : 0, 10) || 0));
+      if (fMin === 0 && fSec === 0) {
+        fMin = 25;
+        if (elFocusTimeInput) elFocusTimeInput.value = 25;
+      }
+      let rMin = Math.max(0, Math.min(60, parseInt(elRestTimeInput.value, 10) || 0));
+      let rSec = Math.max(0, Math.min(59, parseInt(elRestSecInput ? elRestSecInput.value : 0, 10) || 0));
+      if (rMin === 0 && rSec === 0) {
+        rMin = 5;
+        if (elRestTimeInput) elRestTimeInput.value = 5;
+      }
+
       timerState.focusMinutes = fMin;
+      timerState.focusSeconds = fSec;
       timerState.restMinutes = rMin;
+      timerState.restSeconds = rSec;
       timerState.currentPhase = 'focus';
-      timerState.remainingSeconds = fMin * 60;
+      timerState.remainingSeconds = getPhaseTotalSeconds('focus');
       toggleSettings(false);
       resetTimer(false);
       startTimer(false);
     });
   }
 
-  // Dismiss / Close widget buttons
+  // Dismiss / Close widget button
   if (elCloseTimerBtn && elScreenTimerWidget) {
     elCloseTimerBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      elScreenTimerWidget.classList.add('hidden');
+      setTimerVisible(false);
       toggleSettings(false);
+      if (typeof showRoomToast === 'function') {
+        showRoomToast('⏱️ Timer hidden — tap "Timer" or the stopwatch button to bring it back');
+      }
+    });
+  }
+
+  // On-screen Restore Timer button
+  if (elRestoreTimerBtn && elScreenTimerWidget) {
+    elRestoreTimerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimerVisible(true);
     });
   }
 
   // Bezel toggle timer button
   if (elToggleTimerBtn && elScreenTimerWidget) {
     elToggleTimerBtn.addEventListener('click', () => {
-      elScreenTimerWidget.classList.toggle('hidden');
+      const currentlyVisible = !elScreenTimerWidget.classList.contains('hidden');
+      setTimerVisible(!currentlyVisible);
     });
   }
+
+  // Sync initial visibility state
+  setTimerVisible(!elScreenTimerWidget.classList.contains('hidden'));
 
   // Close settings on outside click
   document.addEventListener('click', (e) => {
