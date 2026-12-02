@@ -72,8 +72,8 @@ body {
     rgba(255, 255, 255, 0.04) 60%,
     rgba(0, 0, 0, 0.15) 100%
   ), rgba(18, 14, 22, 0.42);
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 
     0 8px 24px rgba(0, 0, 0, 0.4),
@@ -233,8 +233,8 @@ body {
     rgba(255, 255, 255, 0.05) 55%,
     rgba(0, 0, 0, 0.18) 100%
   ), rgba(16, 12, 20, 0.46);
-  backdrop-filter: blur(22px) saturate(200%);
-  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1.5px solid rgba(255, 255, 255, 0.26);
   box-shadow: 
     0 14px 36px rgba(0, 0, 0, 0.52),
@@ -2855,12 +2855,10 @@ body {
   justify-content: center;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.12) 0%,
     rgba(255, 255, 255, 0.03) 45%,
-    rgba(0, 0, 0, 0.25) 100%
-  ), rgba(18, 14, 22, 0.52);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
+    rgba(0, 0, 0, 0.3) 100%
+  ), rgba(18, 14, 22, 0.88);
   border: 2px solid rgba(255, 255, 255, 0.22);
   border-bottom: 4px solid rgba(255, 255, 255, 0.16);
   border-radius: 26px;
@@ -5703,8 +5701,8 @@ canvas {
     rgba(255, 255, 255, 0.04) 60%,
     rgba(0, 0, 0, 0.15) 100%
   ), rgba(18, 14, 22, 0.42);
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 
     0 8px 24px rgba(0, 0, 0, 0.4),
@@ -5799,8 +5797,8 @@ canvas {
     rgba(255, 255, 255, 0.04) 60%,
     rgba(0, 0, 0, 0.15) 100%
   ), rgba(18, 14, 22, 0.42);
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 
     0 8px 24px rgba(0, 0, 0, 0.4),
@@ -9990,12 +9988,6 @@ html.has-auth-session .landing-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
-  transition: filter 0.2s ease;
-}
-
-.study-buddy-widget:hover .buddy-character-stage {
-  filter: drop-shadow(0 10px 20px rgba(212, 163, 115, 0.28));
 }
 
 .buddy-svg {
@@ -10149,10 +10141,10 @@ html.has-auth-session .landing-page {
   left: 50%;
   transform: translateX(-50%) translateY(16px);
   width: 92%;
-  max-width: 560px;
+  max-width: 380px;
   background: rgba(14, 12, 20, 0.92);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(212, 163, 115, 0.32);
   border-radius: 18px;
   padding: 14px 16px;
@@ -10190,7 +10182,7 @@ html.has-auth-session .landing-page {
 
 .screen-buddy-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 

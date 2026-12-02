@@ -632,7 +632,7 @@ class BlizzardEngine {
 
   resize() {
     const container = document.getElementById('roomContainer');
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = container ? container.clientWidth : window.innerWidth;
     const h = container ? container.clientHeight : window.innerHeight;
     this.width = Math.round(w * dpr);
@@ -674,7 +674,7 @@ class BlizzardEngine {
 
   activateBlizzard() {
     this.isActive = true;
-    this.numParticles = 500;
+    this.numParticles = 220;
     this.wind = 8;
     this.init();
   }
@@ -694,8 +694,13 @@ class BlizzardEngine {
     }
   }
 
-  animate() {
+  animate(now = 0) {
     if (!this.running) return;
+    requestAnimationFrame((t) => this.animate(t));
+    if (document.hidden) return;
+    if (this._lastFrame && now - this._lastFrame < 30) return;
+    this._lastFrame = now;
+
     this.ctx.clearRect(0, 0, this.width, this.height);
     this.ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
     for (let p of this.particles) {
@@ -709,7 +714,6 @@ class BlizzardEngine {
       if (p.x > this.width) { p.x = -10; p.y = Math.random() * this.height; }
       else if (p.x < -10) { p.x = this.width + 10; p.y = Math.random() * this.height; }
     }
-    requestAnimationFrame(() => this.animate());
   }
 }
 
@@ -728,7 +732,7 @@ class LibraryRainEngine {
 
   resize() {
     const container = document.getElementById('roomContainer');
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = container ? container.clientWidth : window.innerWidth;
     const h = container ? container.clientHeight : window.innerHeight;
     this.width = Math.round(w * dpr);
@@ -777,8 +781,13 @@ class LibraryRainEngine {
     }
   }
 
-  animate() {
+  animate(now = 0) {
     if (!this.running) return;
+    requestAnimationFrame((t) => this.animate(t));
+    if (document.hidden) return;
+    if (this._lastFrame && now - this._lastFrame < 30) return;
+    this._lastFrame = now;
+
     this.ctx.clearRect(0, 0, this.width, this.height);
 
     const maxY = this.height * 0.31;
@@ -807,8 +816,6 @@ class LibraryRainEngine {
         Object.assign(d, this.createDrop(false));
       }
     }
-
-    requestAnimationFrame(() => this.animate());
   }
 }
 
@@ -1259,13 +1266,14 @@ class DarjeelingSunbeamsEngine {
 
       const alpha = Math.max(0, m.baseAlpha + Math.sin(m.phase) * 0.2);
       this.ctx.beginPath();
+      this.ctx.arc(m.x, m.y, m.radius * 2, 0, Math.PI * 2);
+      this.ctx.fillStyle = `rgba(255, 220, 130, ${alpha * 0.22})`;
+      this.ctx.fill();
+      this.ctx.beginPath();
       this.ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
       this.ctx.fillStyle = `rgba(255, 248, 215, ${alpha})`;
-      this.ctx.shadowBlur = 6 * (this.dpr || 1);
-      this.ctx.shadowColor = 'rgba(255, 220, 130, 0.5)';
       this.ctx.fill();
     }
-    this.ctx.shadowBlur = 0;
 
     this.animId = requestAnimationFrame(() => this.animate());
   }
@@ -1385,15 +1393,16 @@ class SaharaStarsEngine {
     for (let s of this.stars) {
       s.phase += s.twinkleSpeed;
       const alpha = Math.max(0.04, Math.min(1.0, (s.baseAlpha + Math.sin(s.phase) * 0.35) * obscureFactor));
+      if (!this.isObscured && s.radius > 1.4 * (this.dpr || 1)) {
+        this.ctx.beginPath();
+        this.ctx.arc(s.x, s.y, s.radius * 2.1, 0, Math.PI * 2);
+        this.ctx.fillStyle = `rgba(210, 235, 255, ${alpha * 0.2})`;
+        this.ctx.fill();
+      }
       this.ctx.beginPath();
       this.ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
       this.ctx.fillStyle = `${s.hue} ${alpha})`;
-      if (!this.isObscured && s.radius > 1.4 * (this.dpr || 1)) {
-        this.ctx.shadowBlur = 4 * (this.dpr || 1);
-        this.ctx.shadowColor = 'rgba(210, 235, 255, 0.7)';
-      }
       this.ctx.fill();
-      this.ctx.shadowBlur = 0;
     }
 
     // Draw shooting stars with trailing tail (skip if sandstorm obscured)
@@ -11561,66 +11570,101 @@ const STUDY_BUDDIES = {
     svg: `
       <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="mochiBodyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FFFDF8"/>
-            <stop offset="100%" stop-color="#F3E6D3"/>
+          <radialGradient id="mochiFurGrad" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="68%" stop-color="#FFF5E8"/>
+            <stop offset="100%" stop-color="#EAD4BC"/>
+          </radialGradient>
+          <linearGradient id="mochiGingerGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F7B267"/>
+            <stop offset="100%" stop-color="#D96B43"/>
           </linearGradient>
-          <linearGradient id="mochiPatchGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F4A261"/>
-            <stop offset="100%" stop-color="#E07A5F"/>
+          <linearGradient id="mochiCocoaGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6B4C3B"/>
+            <stop offset="100%" stop-color="#3E2920"/>
+          </linearGradient>
+          <linearGradient id="mochiEyeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2B1D19"/>
+            <stop offset="55%" stop-color="#593E31"/>
+            <stop offset="100%" stop-color="#B07D4F"/>
           </linearGradient>
         </defs>
-        <!-- Swaying Tail -->
-        <path class="buddy-tail" d="M84 86 C106 84, 112 64, 100 58 C92 54, 88 64, 94 70" fill="none" stroke="#E07A5F" stroke-width="9" stroke-linecap="round"/>
-        <path class="buddy-tail" d="M98 60 C102 58, 105 62, 101 66" fill="none" stroke="#4A352A" stroke-width="5" stroke-linecap="round"/>
-        <!-- Body -->
-        <ellipse cx="60" cy="84" rx="29" ry="24" fill="url(#mochiBodyGrad)" stroke="#4A352A" stroke-width="2.5"/>
-        <!-- Calico Belly & Side Patch -->
-        <path d="M35 76 C44 74, 48 86, 40 96 C34 92, 32 84, 35 76 Z" fill="#4A352A" opacity="0.82"/>
-        <path d="M74 72 C84 74, 88 86, 80 96 C72 90, 70 80, 74 72 Z" fill="url(#mochiPatchGrad)" opacity="0.9"/>
-        <!-- Red Collar + Gold Bell -->
-        <path d="M40 68 Q60 76 80 68" fill="none" stroke="#D9534F" stroke-width="4.5" stroke-linecap="round"/>
-        <circle cx="60" cy="74" r="4.5" fill="#FFD166" stroke="#4A352A" stroke-width="1.6"/>
-        <!-- Cute Paws -->
-        <ellipse cx="47" cy="102" rx="7" ry="5" fill="#FFFDF8" stroke="#4A352A" stroke-width="2.2"/>
-        <ellipse cx="73" cy="102" rx="7" ry="5" fill="#FFFDF8" stroke="#4A352A" stroke-width="2.2"/>
-        <!-- Left & Right Ears -->
+        <!-- Fluffy Swaying Calico Tail -->
+        <g class="buddy-tail">
+          <path d="M82 88 C105 87, 114 67, 104 54 C97 46, 86 52, 91 63 C94 69, 90 77, 81 79 Z" fill="url(#mochiGingerGrad)" stroke="#3E2920" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M100 50 C106 52, 108 60, 103 65 C98 63, 95 57, 100 50 Z" fill="url(#mochiCocoaGrad)"/>
+        </g>
+        <!-- Sitting Chubby Loaf Body -->
+        <path d="M32 88 C30 70, 42 63, 60 63 C78 63, 90 70, 88 88 C87 101, 77 107, 60 107 C43 107, 33 101, 32 88 Z" fill="url(#mochiFurGrad)" stroke="#3E2920" stroke-width="2.3"/>
+        <!-- Soft Calico Body Patches -->
+        <path d="M33 83 C36 74, 46 73, 48 83 C49 91, 41 97, 34 94 C32 90, 32 86, 33 83 Z" fill="url(#mochiCocoaGrad)" opacity="0.9"/>
+        <path d="M74 73 C84 74, 88 84, 85 93 C77 95, 71 88, 72 79 Z" fill="url(#mochiGingerGrad)" opacity="0.92"/>
+        <!-- Belly Shading -->
+        <ellipse cx="60" cy="91" rx="14" ry="11" fill="#FFFFFF" opacity="0.72"/>
+        <!-- Cozy Crimson Collar + Bow + Shiny Gold Bell -->
+        <path d="M40 67 Q60 76 80 67" fill="none" stroke="#D64550" stroke-width="5" stroke-linecap="round"/>
+        <path d="M41 67 Q60 75 79 67" fill="none" stroke="#FF8FA3" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+        <circle cx="60" cy="74" r="5" fill="#FFD166" stroke="#3E2920" stroke-width="1.6"/>
+        <circle cx="58.4" cy="72.4" r="1.4" fill="#FFFDF5"/>
+        <line x1="60" y1="76" x2="60" y2="78.5" stroke="#3E2920" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Tucked Front Paws + Pink Toe Beans -->
+        <ellipse cx="47" cy="102" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#3E2920" stroke-width="2"/>
+        <ellipse cx="73" cy="102" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#3E2920" stroke-width="2"/>
+        <circle cx="45" cy="102" r="1.1" fill="#FF9EB5"/>
+        <circle cx="49" cy="102" r="1.1" fill="#FF9EB5"/>
+        <circle cx="71" cy="102" r="1.1" fill="#FF9EB5"/>
+        <circle cx="75" cy="102" r="1.1" fill="#FF9EB5"/>
+        <!-- Expressive Cat Ears with Fur Tufts -->
         <g class="buddy-ear-left">
-          <path d="M32 42 L25 18 L48 31 Z" fill="url(#mochiPatchGrad)" stroke="#4A352A" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M33 37 L29 24 L42 32 Z" fill="#FFB5C2"/>
+          <path d="M31 44 C26 32, 24 19, 28 16 C32 14, 43 22, 50 30 Z" fill="url(#mochiGingerGrad)" stroke="#3E2920" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M32 39 C29 31, 28 23, 30 21 C34 21, 41 26, 45 31 Z" fill="#FFB5C5"/>
+          <path d="M34 36 Q37 31 40 34" fill="none" stroke="#FFF5E8" stroke-width="1.6" stroke-linecap="round"/>
         </g>
         <g class="buddy-ear-right">
-          <path d="M88 42 L95 18 L72 31 Z" fill="#4A352A" stroke="#4A352A" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M87 37 L91 24 L78 32 Z" fill="#FFB5C2"/>
+          <path d="M89 44 C94 32, 96 19, 92 16 C88 14, 77 22, 70 30 Z" fill="url(#mochiCocoaGrad)" stroke="#3E2920" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M88 39 C91 31, 92 23, 90 21 C86 21, 79 26, 75 31 Z" fill="#FFB5C5"/>
+          <path d="M86 36 Q83 31 80 34" fill="none" stroke="#FFF5E8" stroke-width="1.6" stroke-linecap="round"/>
         </g>
-        <!-- Head -->
-        <ellipse cx="60" cy="49" rx="31" ry="25" fill="url(#mochiBodyGrad)" stroke="#4A352A" stroke-width="2.5"/>
-        <!-- Forehead Patch -->
-        <path d="M34 36 C42 25, 56 26, 54 38 C46 42, 37 41, 34 36 Z" fill="url(#mochiPatchGrad)"/>
-        <path d="M68 27 C78 27, 87 34, 86 42 C78 41, 70 36, 68 27 Z" fill="#4A352A" opacity="0.88"/>
-        <!-- Blush Cheeks -->
-        <ellipse class="buddy-blush" cx="39" cy="55" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.55"/>
-        <ellipse class="buddy-blush" cx="81" cy="55" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.55"/>
-        <!-- Normal Blinking Eyes -->
+        <!-- Chubby Cheek-Tufted Head -->
+        <path d="M28 49 C27 33, 41 24, 60 24 C79 24, 93 33, 92 49 C94 55, 91 61, 86 64 C80 69, 71 71, 60 71 C49 71, 40 69, 34 64 C29 61, 26 55, 28 49 Z" fill="url(#mochiFurGrad)" stroke="#3E2920" stroke-width="2.3"/>
+        <!-- Calico Head Patches -->
+        <path d="M31 42 C33 30, 46 24, 57 26 C55 36, 45 43, 31 42 Z" fill="url(#mochiGingerGrad)"/>
+        <path d="M67 25 C79 25, 89 32, 90 43 C79 44, 69 36, 67 25 Z" fill="url(#mochiCocoaGrad)"/>
+        <!-- Soft Blush with Cute Hatch Lines -->
+        <g class="buddy-blush" opacity="0.68">
+          <ellipse cx="38" cy="56" rx="6.2" ry="3.4" fill="#FF8FA3"/>
+          <line x1="35" y1="57" x2="36.5" y2="54.5" stroke="#FF5D8F" stroke-width="1" stroke-linecap="round"/>
+          <line x1="39" y1="57" x2="40.5" y2="54.5" stroke="#FF5D8F" stroke-width="1" stroke-linecap="round"/>
+          <ellipse cx="82" cy="56" rx="6.2" ry="3.4" fill="#FF8FA3"/>
+          <line x1="79" y1="57" x2="80.5" y2="54.5" stroke="#FF5D8F" stroke-width="1" stroke-linecap="round"/>
+          <line x1="83" y1="57" x2="84.5" y2="54.5" stroke="#FF5D8F" stroke-width="1" stroke-linecap="round"/>
+        </g>
+        <!-- Glossy Anime Cat Eyes -->
         <g class="buddy-eyes-normal">
-          <circle cx="46" cy="48" r="4.3" fill="#2D2226"/>
-          <circle cx="44.6" cy="46.5" r="1.5" fill="#FFF"/>
-          <circle cx="74" cy="48" r="4.3" fill="#2D2226"/>
-          <circle cx="72.6" cy="46.5" r="1.5" fill="#FFF"/>
+          <ellipse cx="46" cy="48" rx="5.2" ry="5.6" fill="url(#mochiEyeGrad)"/>
+          <path d="M40 46 Q46 40 52 45" fill="none" stroke="#2B1D19" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M42.5 51 Q46 54 49.5 51" fill="none" stroke="#F4C07A" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="44" cy="45.6" r="2" fill="#FFFFFF"/>
+          <circle cx="48.2" cy="50.5" r="0.9" fill="#FFFFFF"/>
+          <ellipse cx="74" cy="48" rx="5.2" ry="5.6" fill="url(#mochiEyeGrad)"/>
+          <path d="M68 45 Q74 40 80 46" fill="none" stroke="#2B1D19" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M70.5 51 Q74 54 77.5 51" fill="none" stroke="#F4C07A" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="72" cy="45.6" r="2" fill="#FFFFFF"/>
+          <circle cx="76.2" cy="50.5" r="0.9" fill="#FFFFFF"/>
         </g>
-        <!-- Happy Petted Eyes (^ ^) -->
+        <!-- Happy Squint Eyes (^ ^) -->
         <g class="buddy-eyes-happy">
-          <path d="M41 49 Q46 42 51 49" fill="none" stroke="#2D2226" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M69 49 Q74 42 79 49" fill="none" stroke="#2D2226" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M40 50 Q46 42 52 50" fill="none" stroke="#2B1D19" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M68 50 Q74 42 80 50" fill="none" stroke="#2B1D19" stroke-width="2.8" stroke-linecap="round"/>
         </g>
-        <!-- Nose & :3 Mouth -->
-        <polygon points="58,52 62,52 60,55" fill="#FF758F"/>
-        <path d="M54 57 Q57 60 60 56 Q63 60 66 57" fill="none" stroke="#4A352A" stroke-width="2" stroke-linecap="round"/>
-        <!-- Whiskers -->
-        <line x1="25" y1="49" x2="34" y2="51" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
-        <line x1="24" y1="55" x2="34" y2="55" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
-        <line x1="86" y1="51" x2="95" y2="49" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
-        <line x1="86" y1="55" x2="96" y2="55" stroke="#4A352A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <!-- Cute Pink Nose + :3 Mouth -->
+        <path d="M58 52.5 C58 51.5, 62 51.5, 62 52.5 C62 54, 60 55.5, 60 55.5 C60 55.5, 58 54, 58 52.5 Z" fill="#FF758F"/>
+        <path d="M53.5 57.5 Q56.8 61 60 56.5 Q63.2 61 66.5 57.5" fill="none" stroke="#3E2920" stroke-width="2" stroke-linecap="round"/>
+        <!-- Delicate Whiskers -->
+        <path d="M22 49 Q28 49.5 33 51" fill="none" stroke="#5A4235" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        <path d="M21 55 Q27 55 33 55" fill="none" stroke="#5A4235" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        <path d="M98 49 Q92 49.5 87 51" fill="none" stroke="#5A4235" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        <path d="M99 55 Q93 55 87 55" fill="none" stroke="#5A4235" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
       </svg>
     `
   },
@@ -11642,191 +11686,74 @@ const STUDY_BUDDIES = {
     svg: `
       <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="shibaFur" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#F6BD60"/>
-            <stop offset="100%" stop-color="#E08E45"/>
+          <radialGradient id="shibaFurGrad" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FAD089"/>
+            <stop offset="65%" stop-color="#F1A94E"/>
+            <stop offset="100%" stop-color="#D47A2C"/>
+          </radialGradient>
+          <linearGradient id="shibaCreamGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFDF8"/>
+            <stop offset="100%" stop-color="#F7E6CE"/>
+          </linearGradient>
+          <linearGradient id="shibaBandana" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F25C54"/>
+            <stop offset="100%" stop-color="#C92A35"/>
           </linearGradient>
         </defs>
-        <!-- Fluffy Curled Tail -->
-        <path class="buddy-tail" d="M84 84 C104 78, 108 56, 94 54 C85 52, 82 64, 90 68" fill="none" stroke="#F6BD60" stroke-width="11" stroke-linecap="round"/>
-        <path class="buddy-tail" d="M92 55 C98 54, 102 58, 97 64" fill="none" stroke="#FFF6E5" stroke-width="5" stroke-linecap="round"/>
-        <!-- Body -->
-        <ellipse cx="60" cy="84" rx="28" ry="23" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5"/>
-        <ellipse cx="60" cy="87" rx="17" ry="17" fill="#FFF7EB"/>
-        <!-- Crimson Bandana -->
-        <path d="M38 68 Q60 77 82 68 L60 83 Z" fill="#E63946" stroke="#4A2E1B" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Paws -->
-        <ellipse cx="47" cy="102" rx="7" ry="5" fill="#FFF7EB" stroke="#4A2E1B" stroke-width="2.2"/>
-        <ellipse cx="73" cy="102" rx="7" ry="5" fill="#FFF7EB" stroke="#4A2E1B" stroke-width="2.2"/>
-        <!-- Perky Ears -->
+        <!-- Fluffy Cinnamon-Roll Tail -->
+        <g class="buddy-tail">
+          <path d="M82 85 C103 83, 112 63, 100 52 C90 44, 79 54, 86 64 C90 69, 95 66, 94 61" fill="url(#shibaFurGrad)" stroke="#4A2E1B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M97 53 C102 55, 103 62, 98 66 C94 64, 93 57, 97 53 Z" fill="#FFFDF8"/>
+        </g>
+        <!-- Chubby Sitting Body -->
+        <path d="M33 88 C31 70, 42 64, 60 64 C78 64, 89 70, 87 88 C86 101, 76 107, 60 107 C44 107, 34 101, 33 88 Z" fill="url(#shibaFurGrad)" stroke="#4A2E1B" stroke-width="2.3"/>
+        <!-- Cream Chest Fur -->
+        <path d="M44 74 C44 68, 76 68, 76 74 C78 88, 71 103, 60 103 C49 103, 42 88, 44 74 Z" fill="url(#shibaCreamGrad)"/>
+        <!-- Folded Red Bandana + Knot -->
+        <path d="M38 67 Q60 76 82 67 L74 78 L60 85 L46 78 Z" fill="url(#shibaBandana)" stroke="#4A2E1B" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M44 70 Q60 76 76 70" fill="none" stroke="#FF9B9B" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+        <circle cx="60" cy="76" r="3" fill="#E63946" stroke="#4A2E1B" stroke-width="1.5"/>
+        <!-- Cute Paws -->
+        <ellipse cx="47" cy="102" rx="7.5" ry="5.5" fill="url(#shibaCreamGrad)" stroke="#4A2E1B" stroke-width="2"/>
+        <ellipse cx="73" cy="102" rx="7.5" ry="5.5" fill="url(#shibaCreamGrad)" stroke="#4A2E1B" stroke-width="2"/>
+        <!-- Perky Rounded Shiba Ears -->
         <g class="buddy-ear-left">
-          <path d="M33 41 L24 19 L47 30 Z" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M33 36 L28 24 L42 31 Z" fill="#F9DCC4"/>
+          <path d="M31 42 C25 30, 23 19, 27 16 C32 14, 43 22, 49 31 Z" fill="url(#shibaFurGrad)" stroke="#4A2E1B" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M32 37 C29 29, 28 22, 30 21 C34 21, 41 26, 44 31 Z" fill="#F9D5B5"/>
         </g>
         <g class="buddy-ear-right">
-          <path d="M87 41 L96 19 L73 30 Z" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M87 36 L92 24 L78 31 Z" fill="#F9DCC4"/>
+          <path d="M89 42 C95 30, 97 19, 93 16 C88 14, 77 22, 71 31 Z" fill="url(#shibaFurGrad)" stroke="#4A2E1B" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M88 37 C91 29, 92 22, 90 21 C86 21, 79 26, 76 31 Z" fill="#F9D5B5"/>
         </g>
-        <!-- Head -->
-        <ellipse cx="60" cy="49" rx="31" ry="25" fill="url(#shibaFur)" stroke="#4A2E1B" stroke-width="2.5"/>
-        <!-- Cream Shiba Cheeks Mask -->
-        <path d="M31 51 C33 38, 47 41, 60 47 C73 41, 87 38, 89 51 C90 64, 77 73, 60 73 C43 73, 30 64, 31 51 Z" fill="#FFF7EB"/>
-        <!-- Cute Tan Eyebrow Dots -->
-        <ellipse cx="46" cy="39" rx="3.4" ry="2.2" fill="#FFF7EB"/>
-        <ellipse cx="74" cy="39" rx="3.4" ry="2.2" fill="#FFF7EB"/>
-        <!-- Blush -->
-        <ellipse class="buddy-blush" cx="38" cy="56" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.6"/>
-        <ellipse class="buddy-blush" cx="82" cy="56" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.6"/>
-        <!-- Normal Eyes -->
+        <!-- Squishy Shiba Head -->
+        <path d="M27 50 C27 33, 41 24, 60 24 C79 24, 93 33, 93 50 C94 58, 89 65, 81 68 C74 71, 67 72, 60 72 C53 72, 46 71, 39 68 C31 65, 26 58, 27 50 Z" fill="url(#shibaFurGrad)" stroke="#4A2E1B" stroke-width="2.3"/>
+        <!-- Classic Cream Shiba Cheek Mask -->
+        <path d="M29 52 C32 41, 46 42, 60 47 C74 42, 88 41, 91 52 C91 63, 78 71, 60 71 C42 71, 29 63, 29 52 Z" fill="url(#shibaCreamGrad)"/>
+        <!-- Iconic Shiba Cream Eyebrows -->
+        <ellipse cx="45" cy="38.5" rx="4" ry="2.4" fill="#FFFDF8" transform="rotate(-10 45 38.5)"/>
+        <ellipse cx="75" cy="38.5" rx="4" ry="2.4" fill="#FFFDF8" transform="rotate(10 75 38.5)"/>
+        <!-- Blush Cheeks -->
+        <ellipse class="buddy-blush" cx="37" cy="56" rx="6" ry="3.3" fill="#FF8FA3" opacity="0.62"/>
+        <ellipse class="buddy-blush" cx="83" cy="56" rx="6" ry="3.3" fill="#FF8FA3" opacity="0.62"/>
+        <!-- Expressive Glossy Pup Eyes -->
         <g class="buddy-eyes-normal">
-          <circle cx="47" cy="48" r="4.2" fill="#2A1A12"/>
-          <circle cx="45.6" cy="46.5" r="1.5" fill="#FFF"/>
-          <circle cx="73" cy="48" r="4.2" fill="#2A1A12"/>
-          <circle cx="71.6" cy="46.5" r="1.5" fill="#FFF"/>
+          <ellipse cx="46.5" cy="47.5" rx="4.6" ry="5" fill="#2A1A12"/>
+          <circle cx="44.8" cy="45.6" r="1.8" fill="#FFFFFF"/>
+          <circle cx="48.3" cy="49.5" r="0.85" fill="#FFFFFF"/>
+          <ellipse cx="73.5" cy="47.5" rx="4.6" ry="5" fill="#2A1A12"/>
+          <circle cx="71.8" cy="45.6" r="1.8" fill="#FFFFFF"/>
+          <circle cx="75.3" cy="49.5" r="0.85" fill="#FFFFFF"/>
         </g>
-        <!-- Happy Eyes (> <) -->
+        <!-- Happy > < Eyes -->
         <g class="buddy-eyes-happy">
-          <path d="M42 45 L49 48.5 L42 52" fill="none" stroke="#2A1A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M78 45 L71 48.5 L78 52" fill="none" stroke="#2A1A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M41 44.5 L49 48 L41 51.5" fill="none" stroke="#2A1A12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M79 44.5 L71 48 L79 51.5" fill="none" stroke="#2A1A12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <!-- Nose & Happy Tongue -->
-        <ellipse cx="60" cy="53" rx="3.8" ry="2.6" fill="#2A1A12"/>
-        <path d="M55 58 Q60 64 65 58" fill="#FF758F" stroke="#4A2E1B" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    `
-  },
-
-  doro: {
-    id: 'doro',
-    name: 'Doro',
-    subtitle: 'Doro Chibi',
-    heartColors: ['#FF70A6', '#FF9770', '#E9FF70'],
-    greet: "Dororo~!! Doro is here to supervise your study! ✨",
-    lines: [
-      "*chibi wiggle* Dororo~ focus mode activated! ✨",
-      "No thoughts, just lofi beats and good grades ♡",
-      "*squishes cheeks* Hey!! That tickles!! >w<",
-      "Doro grants you +50 braincells for this task! 🧠✨",
-      "Are we winning the productivity war? Yes we are! 🔥",
-      "*happy bounce* Pat pat pat = infinite motivation!"
-    ],
-    svg: `
-      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="doroHair" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FFB3D9"/>
-            <stop offset="100%" stop-color="#FF7EB6"/>
-          </linearGradient>
-          <linearGradient id="doroHoodie" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FFF5FA"/>
-            <stop offset="100%" stop-color="#E8D7F1"/>
-          </linearGradient>
-        </defs>
-        <!-- Back Twin-Tails -->
-        <path class="buddy-ear-left" d="M30 48 C16 54, 14 76, 26 84 C32 80, 34 64, 34 52 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.2"/>
-        <path class="buddy-ear-right" d="M90 48 C104 54, 106 76, 94 84 C88 80, 86 64, 86 52 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.2"/>
-        <!-- Chibi Cozy Hoodie Body -->
-        <path d="M40 70 C36 74, 34 94, 38 102 L82 102 C86 94, 84 74, 80 70 Z" fill="url(#doroHoodie)" stroke="#4A2545" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- Tiny Chibi Hands -->
-        <circle cx="38" cy="88" r="6" fill="#FFE6D9" stroke="#4A2545" stroke-width="2"/>
-        <circle cx="82" cy="88" r="6" fill="#FFE6D9" stroke="#4A2545" stroke-width="2"/>
-        <!-- Hoodie Collar Bow -->
-        <path d="M52 72 Q60 77 68 72" fill="none" stroke="#FF7EB6" stroke-width="3.2" stroke-linecap="round"/>
-        <!-- Ahoge (bouncy top hair strand) -->
-        <path class="buddy-ahoge" d="M60 21 C56 8, 70 7, 67 19" fill="none" stroke="#FF7EB6" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Chibi Head -->
-        <ellipse cx="60" cy="47" rx="28" ry="25" fill="#FFE6D9" stroke="#4A2545" stroke-width="2.4"/>
-        <!-- Iconic Pink Hair Bangs -->
-        <path d="M30 47 C29 26, 45 18, 60 18 C75 18, 91 26, 90 47 C85 37, 77 33, 72 41 C67 32, 59 31, 56 41 C51 32, 40 34, 30 47 Z" fill="url(#doroHair)" stroke="#4A2545" stroke-width="2.3" stroke-linejoin="round"/>
-        <!-- Rosy Chibi Blush -->
-        <ellipse class="buddy-blush" cx="40" cy="56" rx="5.5" ry="3" fill="#FF6B9D" opacity="0.65"/>
-        <ellipse class="buddy-blush" cx="80" cy="56" rx="5.5" ry="3" fill="#FF6B9D" opacity="0.65"/>
-        <!-- Big Sparkly Chibi Eyes -->
-        <g class="buddy-eyes-normal">
-          <ellipse cx="47" cy="49" rx="5" ry="5.8" fill="#3B1D38"/>
-          <ellipse cx="47" cy="50.5" rx="3.4" ry="3" fill="#FF6B9D"/>
-          <circle cx="45.3" cy="46.5" r="1.8" fill="#FFF"/>
-          <circle cx="49" cy="51.5" r="0.9" fill="#FFF"/>
-          <ellipse cx="73" cy="49" rx="5" ry="5.8" fill="#3B1D38"/>
-          <ellipse cx="73" cy="50.5" rx="3.4" ry="3" fill="#FF6B9D"/>
-          <circle cx="71.3" cy="46.5" r="1.8" fill="#FFF"/>
-          <circle cx="75" cy="51.5" r="0.9" fill="#FFF"/>
-        </g>
-        <!-- Mischievous Happy (> <) Eyes when petted -->
-        <g class="buddy-eyes-happy">
-          <path d="M41 46 L49 50 L41 54" fill="none" stroke="#3B1D38" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M79 46 L71 50 L79 54" fill="none" stroke="#3B1D38" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <!-- Iconic Doro :3 Smug Smile -->
-        <path d="M54 58 Q57 62 60 58 Q63 62 66 58" fill="none" stroke="#4A2545" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    `
-  },
-
-  fibi: {
-    id: 'fibi',
-    name: 'Fibi',
-    subtitle: 'Fibi Chibi',
-    heartColors: ['#B8C0FF', '#FFD166', '#FFAFCC'],
-    greet: "Hii~ Fibi is cozy and ready to study with you! ⭐",
-    lines: [
-      "*sparkles* You're shining so bright today! ⭐",
-      "Comfy oversized sleeves + lofi = unstoppable! 💙",
-      "*happy bounce* Thank you for the headpats~ ♡",
-      "Let's finish one more page together! 📖✨",
-      "Starlight check: you're doing super well! 🌟",
-      "*cozy nod* Don't forget to rest your eyes too~"
-    ],
-    svg: `
-      <svg class="buddy-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="fibiHair" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#D8CCFF"/>
-            <stop offset="100%" stop-color="#9D8DF1"/>
-          </linearGradient>
-          <linearGradient id="fibiSweater" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#A0C4FF"/>
-            <stop offset="100%" stop-color="#729CE8"/>
-          </linearGradient>
-        </defs>
-        <!-- Twin Space Buns -->
-        <circle class="buddy-ear-left" cx="34" cy="26" r="10" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.2"/>
-        <circle class="buddy-ear-right" cx="86" cy="26" r="10" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.2"/>
-        <!-- Ribbon Ties -->
-        <circle cx="38" cy="31" r="3.5" fill="#FFD166"/>
-        <circle cx="82" cy="31" r="3.5" fill="#FFD166"/>
-        <!-- Oversized Cozy Sweater -->
-        <path d="M36 70 C30 78, 30 96, 36 102 L84 102 C90 96, 90 78, 84 70 Z" fill="url(#fibiSweater)" stroke="#382B54" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- Fluffy Sweater Sleeves -->
-        <ellipse cx="35" cy="87" rx="8" ry="6" fill="#BDE0FE" stroke="#382B54" stroke-width="2"/>
-        <ellipse cx="85" cy="87" rx="8" ry="6" fill="#BDE0FE" stroke="#382B54" stroke-width="2"/>
-        <!-- Head -->
-        <ellipse cx="60" cy="48" rx="28" ry="25" fill="#FFECE4" stroke="#382B54" stroke-width="2.4"/>
-        <!-- Pastel Lavender Hair & Bangs -->
-        <path d="M31 48 C30 27, 45 20, 60 20 C75 20, 90 27, 89 48 C83 38, 76 36, 70 42 C64 34, 56 34, 50 42 C44 36, 37 38, 31 48 Z" fill="url(#fibiHair)" stroke="#382B54" stroke-width="2.3" stroke-linejoin="round"/>
-        <!-- Golden Star Hairclip -->
-        <polygon points="77,31 79,35 83,35 80,38 81,42 77,40 73,42 74,38 71,35 75,35" fill="#FFD166" stroke="#382B54" stroke-width="1.2"/>
-        <!-- Blush -->
-        <ellipse class="buddy-blush" cx="40" cy="56" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.6"/>
-        <ellipse class="buddy-blush" cx="80" cy="56" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.6"/>
-        <!-- Normal Starry Eyes -->
-        <g class="buddy-eyes-normal">
-          <ellipse cx="47" cy="49" rx="4.8" ry="5.5" fill="#2E234E"/>
-          <ellipse cx="47" cy="50.5" rx="3.1" ry="2.8" fill="#8C7AE6"/>
-          <circle cx="45.5" cy="46.5" r="1.8" fill="#FFF"/>
-          <circle cx="49" cy="51.5" r="0.9" fill="#FFF"/>
-          <ellipse cx="73" cy="49" rx="4.8" ry="5.5" fill="#2E234E"/>
-          <ellipse cx="73" cy="50.5" rx="3.1" ry="2.8" fill="#8C7AE6"/>
-          <circle cx="71.5" cy="46.5" r="1.8" fill="#FFF"/>
-          <circle cx="75" cy="51.5" r="0.9" fill="#FFF"/>
-        </g>
-        <!-- Happy Eyes (^ ^) -->
-        <g class="buddy-eyes-happy">
-          <path d="M41 50 Q47 43 53 50" fill="none" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M67 50 Q73 43 79 50" fill="none" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round"/>
-        </g>
-        <!-- Sweet Smile -->
-        <path d="M55 57 Q60 62 65 57" fill="none" stroke="#382B54" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Shiny Nose + Happy Tongue -->
+        <ellipse cx="60" cy="52.5" rx="4.2" ry="2.8" fill="#2A1A12"/>
+        <ellipse cx="58.7" cy="51.6" rx="1.3" ry="0.7" fill="#FFFFFF" opacity="0.75"/>
+        <path d="M54 57 Q57 60 60 56.5 Q63 60 66 57" fill="none" stroke="#4A2E1B" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M56.5 58.2 C56.5 64.5, 63.5 64.5, 63.5 58.2 Z" fill="#FF758F" stroke="#4A2E1B" stroke-width="1.5"/>
       </svg>
     `
   }
